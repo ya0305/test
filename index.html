@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem TryOut HSK Online KUSUMA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+
+        .floating-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-circle:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            left: 10%;
+            animation-delay: 0s;
+        }
+
+        .floating-circle:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            left: 80%;
+            animation-delay: 2s;
+        }
+
+        .floating-circle:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            left: 50%;
+            animation-delay: 4s;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.8s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 20px 0;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #2c3e50;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .header p {
+            color: #7f8c8d;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .form-group input[type="password"],
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            transform: scale(1.02);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* NEW: Section selection buttons */
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .section-card {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+        }
+
+        .section-card.listening {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+        }
+
+        .section-card.reading {
+            background: linear-gradient(135deg, #a8edea, #fed6e3);
+        }
+
+        .section-card.writing {
+            background: linear-gradient(135deg, #ffecd2, #fcb69f);
+        }
+
+        .section-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .section-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+
+        .section-duration {
+            background: rgba(0, 0, 0, 0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+
+        .rules-container {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #667eea;
+        }
+
+        .rules-container h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .rules-container ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .rules-container li {
+            margin-bottom: 10px;
+            padding-left: 25px;
+            position: relative;
+            color: #34495e;
+            line-height: 1.6;
+        }
+
+        .rules-container li:before {
+            content: "⚠️";
+            position: absolute;
+            left: 0;
+        }
+
+        .timer-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(231, 76, 60, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.2em;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .section-indicator {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(102, 126, 234, 0.9);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            z-index: 1000;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .warning-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(231, 76, 60, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            animation: slideDown 0.5s ease;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); }
+            to { transform: translateY(0); }
+        }
+
+        .warning-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 0 20px;
+        }
+
+        .warning-content h2 {
+            color: #e74c3c;
+            margin-bottom: 20px;
+            font-size: 2em;
+        }
+
+        .warning-content p {
+            color: #2c3e50;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .exam-frame {
+            width: 100%;
+            height: calc(100vh - 150px);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .violation-counter {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(241, 196, 15, 0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-weight: bold;
+            z-index: 1000;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message {
+            background: #e74c3c;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .back-btn {
+            background: #95a5a6;
+            max-width: 200px;
+            margin-right: 10px;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating background elements -->
+    <div class="floating-elements">
+        <div class="floating-circle"></div>
+        <div class="floating-circle"></div>
+        <div class="floating-circle"></div>
+    </div>
+
+    <!-- Timer (hidden initially) -->
+    <div id="timer-display" class="timer-container" style="display: none;">
+        ⏰ Waktu: <span id="timer-text">00:00:00</span>
+    </div>
+
+    <!-- Section Indicator -->
+    <div id="section-indicator" class="section-indicator" style="display: none;">
+        📝 Bagian: <span id="current-section">-</span>
+    </div>
+
+    <!-- Violation Counter -->
+    <div id="violation-counter" class="violation-counter" style="display: none;">
+        ⚠️ Pelanggaran: <span id="violation-count">0</span>/1
+    </div>
+
+    <!-- Warning Overlay -->
+    <div id="warning-overlay" class="warning-overlay">
+        <div class="warning-content">
+            <h2>🚫 PELANGGARAN TERDETEKSI!</h2>
+            <p>Anda telah melanggar peraturan ujian dengan keluar dari halaman. Ujian telah diblokir.</p>
+            <p><strong>Silakan hubungi pengawas untuk mendapatkan kode pembuka blokir bagian <span id="blocked-section-name">ini</span>.</strong></p>
+            <div class="form-group">
+                <label for="unlock-code">Masukkan Kode Pembuka untuk <span id="unlock-section-label">bagian ini</span>:</label>
+                <input type="text" id="unlock-code" placeholder="Kode dari pengawas">
+            </div>
+            <button class="btn" onclick="unlockExam()">Buka Blokir</button>
+            <div id="unlock-error" class="error-message"></div>
+            <div style="margin-top: 15px; padding: 10px; background: #f8f9fa; border-radius: 8px; font-size: 0.9em; color: #7f8c8d;">
+                💡 <strong>Hint:</strong> Setiap bagian punya kode berbeda - tanyakan ke pengawas
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Halaman 1: Login -->
+        <div id="login-page" class="page active">
+            <div class="card">
+                <div class="header">
+                    <h1>🎓 Sistem TryOut HSK Online KUSUMA</h1>
+                    <p>Masukkan password untuk memulai ujian</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam-password">Password Ujian:</label>
+                    <input type="password" id="exam-password" placeholder="Masukkan password ujian">
+                </div>
+                
+                <button class="btn" onclick="validatePassword()">Masuk ke Ujian</button>
+                
+                <div id="login-error" class="error-message"></div>
+            </div>
+        </div>
+
+        <!-- Halaman 2: Peraturan -->
+        <div id="rules-page" class="page">
+            <div class="card">
+                <div class="header">
+                    <h1>📋 Peraturan Ujian HSK</h1>
+                    <p>Harap baca dan patuhi semua peraturan berikut</p>
+                </div>
+
+                <div class="rules-container">
+                    <h3>⏰ Informasi Ujian</h3>
+                    <ul>
+                        <li><strong>3 Bagian Ujian:</strong> Listening (听力), Reading (阅读), Writing (书写)</li>
+                        <li><strong>Durasi per Bagian:</strong> Listening 35 menit, Reading 30 menit, Writing 15 menit</li>
+                        <li><strong>Waktu Mulai:</strong> Timer akan dimulai otomatis</li>
+                        <li><strong>Penyimpanan Otomatis:</strong> Jawaban tersimpan otomatis</li>
+                    </ul>
+                </div>
+
+                <div class="rules-container">
+                    <h3>🚫 Larangan Selama Ujian</h3>
+                    <ul>
+                        <li>DILARANG membuka tab/aplikasi lain</li>
+                        <li>DILARANG keluar dari fullscreen</li>
+                        <li>DILARANG keras untuk keluar dari aplikasi/website</li>
+                        <li>DILARANG berkomunikasi dengan orang lain</li>
+                        <li>DILARANG bersuara saat ujian dimulai</li>
+                        <li>DILARANG menggunakan TWS atau earphon, headset sejenisnya</li>
+                    </ul>
+                </div>
+
+                <div class="rules-container">
+                    <h3>🔐 Sistem Keamanan</h3>
+                    <ul>
+                        <li><strong>Password Utama:</strong> Untuk masuk ke sistem ujian</li>
+                        <li><strong>Password Bagian:</strong> Setiap bagian ujian memiliki password khusus</li>
+                        <li><strong>Kode Unlock:</strong> Setiap bagian memiliki kode pembuka blokir yang berbeda</li>
+                        <li><strong>Keamanan Berlapis:</strong> 3 tingkat keamanan untuk melindungi integritas ujian</li>
+                    </ul>
+                </div>
+
+                <div class="rules-container">
+                    <h3>⚠️ Sistem Anti-Cheat</h3>
+                    <ul>
+                        <li>Sistem akan mendeteksi jika Anda keluar dari halaman ujian</li>
+                        <li>Pelanggaran pertama akan mengunci ujian</li>
+                        <li>Setiap bagian ujian memiliki kode pembuka yang berbeda</li>
+                        <li>Anda harus meminta kode pembuka dari pengawas sesuai bagian yang sedang dikerjakan</li>
+                        <li>Setiap siswa hanya dapat mengulang ujian MAKSIMAL 1 kali</li>
+                        <li>Pelanggaran kedua akan mengakibatkan diskualifikasi</li>
+                    </ul>
+                </div>
+                    <input type="checkbox" id="agree-rules">
+                    <label for="agree-rules">Saya telah membaca dan menyetujui semua peraturan di atas</label>
+                </div>
+
+                <button class="btn" id="start-exam-btn" onclick="showSectionSelection()" disabled>
+                    🚀 Lanjut ke Pemilihan Bagian
+                </button>
+            </div>
+        </div>
+
+        <!-- NEW: Halaman Password Bagian -->
+        <div id="section-password-page" class="page">
+            <div class="card">
+                <div class="header">
+                    <h1 id="section-password-title">🔐 Password Bagian</h1>
+                    <p id="section-password-desc">Masukkan password untuk bagian yang dipilih</p>
+                </div>
+
+                <div id="selected-section-info" class="rules-container" style="text-align: center; margin: 30px 0;">
+                    <span id="section-icon-display" style="font-size: 4em; display: block; margin-bottom: 10px;">📝</span>
+                    <h2 id="section-name-display" style="color: #2c3e50; margin-bottom: 10px;">Bagian Ujian</h2>
+                    <p id="section-duration-display" style="color: #7f8c8d;">⏱️ Durasi: -- menit</p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="section-password">Password Bagian:</label>
+                    <input type="password" id="section-password" placeholder="Masukkan password bagian ini">
+                </div>
+                
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn back-btn" onclick="backToSectionSelection()">
+                        ⬅️ Kembali
+                    </button>
+                    <button class="btn" onclick="validateSectionPassword()">
+                        🚀 Masuk ke Ujian
+                    </button>
+                </div>
+                
+                <div id="section-password-error" class="error-message"></div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px; border-left: 4px solid #3498db;">
+                    <h4 style="color: #2c3e50; margin-bottom: 10px;">💡 Info Penting:</h4>
+                    <ul style="color: #7f8c8d; line-height: 1.6; margin: 0; padding-left: 20px;">
+                        <li>Setiap bagian ujian memiliki password yang berbeda</li>
+                        <li>Tanyakan password ke pengawas jika diperlukan</li>
+                        <li>Password case-sensitive (huruf besar/kecil berpengaruh)</li>
+                        <li>Timer akan dimulai setelah berhasil masuk</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div id="section-selection-page" class="page">
+            <div class="card">
+                <div class="header">
+                    <h1>📚 Pilih Bagian Ujian</h1>
+                    <p>Pilih bagian ujian yang ingin Anda kerjakan</p>
+                </div>
+
+                <div class="section-grid">
+                    <div class="section-card listening" onclick="selectSection('listening')">
+                        <span class="section-icon">🎧</span>
+                        <div class="section-title">Listening</div>
+                        <div class="section-subtitle">听力 - Kemampuan Mendengar</div>
+                        <div class="section-duration">⏱️ 35 menit</div>
+                        <div style="margin-top: 10px; font-size: 0.8em; color: #7f8c8d;">🔐 Butuh password khusus</div>
+                    </div>
+
+                    <div class="section-card reading" onclick="selectSection('reading')">
+                        <span class="section-icon">📖</span>
+                        <div class="section-title">Reading</div>
+                        <div class="section-subtitle">阅读 - Kemampuan Membaca</div>
+                        <div class="section-duration">⏱️ 30 menit</div>
+                        <div style="margin-top: 10px; font-size: 0.8em; color: #7f8c8d;">🔐 Butuh password khusus</div>
+                    </div>
+
+                    <div class="section-card writing" onclick="selectSection('writing')">
+                        <span class="section-icon">✍️</span>
+                        <div class="section-title">Writing</div>
+                        <div class="section-subtitle">书写 - Kemampuan Menulis</div>
+                        <div class="section-duration">⏱️ 15 menit</div>
+                        <div style="margin-top: 10px; font-size: 0.8em; color: #7f8c8d;">🔐 Butuh password khusus</div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <p style="color: #7f8c8d; font-style: italic;">
+                        💡 Tip: Anda dapat mengerjakan bagian dalam urutan apa pun
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman 4: Ujian -->
+        <div id="exam-page" class="page">
+            <div class="card">
+                <div class="header">
+                    <h1 id="exam-title">📝 Ujian Berlangsung</h1>
+                    <p>Jangan keluar dari halaman ini sampai ujian selesai!</p>
+                </div>
+
+                <div id="loading" class="loading-spinner"></div>
+                
+                <!-- Google Form akan dimuat di sini -->
+                <iframe id="exam-frame" class="exam-frame" style="display: none;"></iframe>
+                
+                <div class="navigation-buttons">
+                    <button class="btn back-btn" onclick="backToSectionSelection()">
+                        ⬅️ Kembali ke Pilihan Bagian
+                    </button>
+                    <button class="btn" onclick="finishExam()" style="background: #e74c3c; max-width: 200px;">
+                        ⏹️ Selesai Ujian
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Halaman 5: Selesai -->
+        <div id="finish-page" class="page">
+            <div class="card">
+                <div class="header">
+                    <h1>✅ Ujian Selesai</h1>
+                    <p>Terima kasih telah mengikuti ujian HSK</p>
+                </div>
+                
+                <div class="success-message" style="display: block;">
+                    Ujian Anda telah berhasil diselesaikan dan jawaban telah tersimpan.
+                </div>
+                
+                <div style="text-align: center;">
+                    <p><strong>Bagian yang Dikerjakan:</strong> <span id="completed-section">-</span></p>
+                    <p><strong>Waktu Pengerjaan:</strong> <span id="final-time"></span></p>
+                    <p><strong>Status:</strong> <span id="exam-status">Berhasil Diselesaikan</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // KONFIGURASI UJIAN - UBAH DI SINI
+        const CONFIG = {
+            examPassword: 'KUSUMATryOut2025', // 🔧 UBAH PASSWORD UTAMA DI SINI
+            
+            // 🔧 UBAH PASSWORD PER BAGIAN DI SINI
+            sectionPasswords: {
+                listening: 'TryOutKUSUMA1100',  // Password untuk masuk Listening
+                reading: 'TryOutKUSUMA8914',      // Password untuk masuk Reading
+                writing: 'TryOutKUSUMA1902'      // Password untuk masuk Writing
+            },
+            
+            // 🔧 UBAH DURASI PER BAGIAN (dalam menit)
+            sectionDurations: {
+                listening: 35, // 30 menit untuk Listening
+                reading: 30,   // 40 menit untuk Reading
+                writing: 15    // 35 menit untuk Writing
+            },
+            
+            // 🔧 UBAH KODE UNLOCK PER BAGIAN DI SINI
+            unlockCodes: {
+                listening: 'Listening1100',  // Kode untuk Listening
+                reading: 'Reading1984',      // Kode untuk Reading
+                writing: 'Writing1209'      // Kode untuk Writing
+            },
+            
+            maxRetries: 1, // 🔧 UBAH MAKSIMAL PERCOBAAN ULANG
+            
+            // 🔧 UBAH URL GOOGLE FORM DI SINI - SATU FORM UNTUK SEMUA BAGIAN
+            googleFormUrls: {
+                listening: 'https://forms.gle/TVqz9Su3i3TGSrwBA', // Form untuk Listening
+                reading: 'https://forms.gle/TkUaUQzEBxQpjnQZ9',   // Form untuk Reading
+                writing: 'https://forms.gle/cgx7HbaKb8QRZ2mx6'    // Form untuk Writing
+            },
+            
+            // 🔧 UBAH NAMA BAGIAN DI SINI
+            sectionNames: {
+                listening: 'Listening 听力',
+                reading: 'Reading 阅读',
+                writing: 'Writing 书写'
+            }
+        };
+
+        // State Management
+        let examState = {
+            isExamActive: false,
+            timeRemaining: 0, // Will be set based on section
+            violationCount: 0,
+            isLocked: false,
+            retryCount: 0,
+            startTime: null,
+            timerInterval: null,
+            warningTimeout: null,
+            isUserInteractingWithForm: false,
+            currentSection: null
+        };
+
+        // Simpan state di memory
+        let examData = {
+            hasStarted: false,
+            currentUser: null,
+            examBlocked: false,
+            completedSections: [],
+            selectedSection: null // NEW: Untuk menyimpan bagian yang dipilih
+        };
+
+        // Password validation
+        function validatePassword() {
+            const password = document.getElementById('exam-password').value;
+            const errorDiv = document.getElementById('login-error');
+            
+            if (password === CONFIG.examPassword) {
+                errorDiv.style.display = 'none';
+                showPage('rules-page');
+            } else {
+                errorDiv.textContent = 'Password salah! Silakan coba lagi.';
+                errorDiv.style.display = 'block';
+                document.getElementById('exam-password').value = '';
+            }
+        }
+
+        // Enable start button when checkbox is checked
+        document.getElementById('agree-rules').addEventListener('change', function() {
+            document.getElementById('start-exam-btn').disabled = !this.checked;
+        });
+
+        // NEW: Select section (show password page)
+        function selectSection(sectionType) {
+            examData.selectedSection = sectionType;
+            
+            // Update UI untuk halaman password
+            updateSectionPasswordPage(sectionType);
+            
+            // Show password page
+            showPage('section-password-page');
+        }
+
+        // NEW: Update section password page
+        function updateSectionPasswordPage(sectionType) {
+            const sectionInfo = {
+                listening: {
+                    icon: '🎧',
+                    title: 'Listening 听力',
+                    subtitle: 'Kemampuan Mendengar',
+                    duration: CONFIG.sectionDurations.listening
+                },
+                reading: {
+                    icon: '📖',
+                    title: 'Reading 阅读',
+                    subtitle: 'Kemampuan Membaca',
+                    duration: CONFIG.sectionDurations.reading
+                },
+                writing: {
+                    icon: '✍️',
+                    title: 'Writing 书写',
+                    subtitle: 'Kemampuan Menulis',
+                    duration: CONFIG.sectionDurations.writing
+                }
+            };
+
+            const info = sectionInfo[sectionType];
+            
+            document.getElementById('section-password-title').textContent = `🔐 Password ${info.title}`;
+            document.getElementById('section-password-desc').textContent = `Masukkan password untuk ${info.subtitle}`;
+            document.getElementById('section-icon-display').textContent = info.icon;
+            document.getElementById('section-name-display').textContent = info.title;
+            document.getElementById('section-duration-display').textContent = `⏱️ Durasi: ${info.duration} menit`;
+            
+            // Clear previous input
+            document.getElementById('section-password').value = '';
+            document.getElementById('section-password-error').style.display = 'none';
+        }
+
+        // NEW: Validate section password
+        function validateSectionPassword() {
+            const inputPassword = document.getElementById('section-password').value;
+            const selectedSection = examData.selectedSection;
+            const errorDiv = document.getElementById('section-password-error');
+            
+            // DEBUG: Console log untuk debugging
+            console.log('=== DEBUG PASSWORD VALIDATION ===');
+            console.log('Input password:', `"${inputPassword}"`);
+            console.log('Input length:', inputPassword.length);
+            console.log('Selected section:', selectedSection);
+            
+            if (!selectedSection) {
+                errorDiv.textContent = 'Error: Tidak ada bagian yang dipilih!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            const correctPassword = CONFIG.sectionPasswords[selectedSection];
+            console.log('Correct password:', `"${correctPassword}"`);
+            console.log('Correct length:', correctPassword.length);
+            console.log('Passwords match:', inputPassword === correctPassword);
+            console.log('===============================');
+            
+            if (inputPassword === correctPassword) {
+                errorDiv.style.display = 'none';
+                
+                // Show success and start exam
+                setTimeout(() => {
+                    startSection(selectedSection);
+                }, 500);
+                
+                // Show brief success message
+                document.getElementById('section-password-desc').textContent = '✅ Password benar! Memulai ujian...';
+                document.getElementById('section-password-desc').style.color = '#27ae60';
+                
+            } else {
+                const sectionName = CONFIG.sectionNames[selectedSection];
+                errorDiv.textContent = `❌ Password salah untuk ${sectionName}! 
+                Debug: Input="${inputPassword}" Expected="${correctPassword}"`;
+                errorDiv.style.display = 'block';
+                document.getElementById('section-password').value = '';
+            }
+        }
+
+        // NEW: Show section selection
+        function showSectionSelection() {
+            showPage('section-selection-page');
+        }
+        function startSection(sectionType) {
+            if (examData.examBlocked && examState.retryCount >= CONFIG.maxRetries) {
+                alert('Anda telah melebihi batas percobaan ulang. Ujian tidak dapat dilanjutkan.');
+                return;
+            }
+
+            examState.currentSection = sectionType;
+            examState.isExamActive = true;
+            examState.startTime = new Date();
+            
+            // Set timer berdasarkan bagian yang dipilih
+            examState.timeRemaining = CONFIG.sectionDurations[sectionType] * 60; // Convert menit ke detik
+            examData.hasStarted = true;
+            
+            // Update UI
+            updateSectionIndicator(sectionType);
+            updateExamTitle(sectionType);
+            
+            // Setup anti-cheat
+            setupAntiCheat();
+            
+            // Start timer
+            startTimer();
+            
+            // Load Google Form
+            loadGoogleForm(sectionType);
+            
+            // Show exam page
+            showPage('exam-page');
+            
+            // Enable fullscreen
+            requestFullscreen();
+        }
+
+        // NEW: Update section indicator
+        function updateSectionIndicator(sectionType) {
+            document.getElementById('current-section').textContent = CONFIG.sectionNames[sectionType];
+            document.getElementById('section-indicator').style.display = 'block';
+        }
+
+        // NEW: Update exam title
+        function updateExamTitle(sectionType) {
+            const titles = {
+                listening: '🎧 Ujian Listening 听力',
+                reading: '📖 Ujian Reading 阅读', 
+                writing: '✍️ Ujian Writing 书写'
+            };
+            document.getElementById('exam-title').textContent = titles[sectionType];
+        }
+
+        // NEW: Back to section selection
+        function backToSectionSelection() {
+            if (examState.isExamActive) {
+                if (confirm('Apakah Anda yakin ingin kembali ke pemilihan bagian? Timer akan dihentikan.')) {
+                    stopCurrentSection();
+                    showPage('section-selection-page');
+                }
+            } else {
+                showPage('section-selection-page');
+            }
+        }
+
+        // NEW: Stop current section
+        function stopCurrentSection() {
+            examState.isExamActive = false;
+            clearInterval(examState.timerInterval);
+            
+            // Hide indicators
+            document.getElementById('timer-display').style.display = 'none';
+            document.getElementById('section-indicator').style.display = 'none';
+            document.getElementById('violation-counter').style.display = 'none';
+            
+            // Exit fullscreen
+            if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        // Modified: Load Google Form for specific section
+        function loadGoogleForm(sectionType) {
+            const loading = document.getElementById('loading');
+            const frame = document.getElementById('exam-frame');
+            
+            frame.src = CONFIG.googleFormUrls[sectionType];
+            
+            frame.onload = function() {
+                loading.style.display = 'none';
+                frame.style.display = 'block';
+                
+                // Monitor form interaction
+                try {
+                    frame.contentWindow.addEventListener('focus', function() {
+                        examState.isUserInteractingWithForm = true;
+                    });
+                    
+                    frame.contentWindow.addEventListener('blur', function() {
+                        setTimeout(() => {
+                            examState.isUserInteractingWithForm = false;
+                        }, 100);
+                    });
+                } catch (e) {
+                    // Cross-origin, can't access iframe content
+                    console.log('Cannot monitor iframe focus due to CORS policy');
+                }
+            };
+        }
+
+        // Timer functions
+        function startTimer() {
+            document.getElementById('timer-display').style.display = 'block';
+            document.getElementById('violation-counter').style.display = 'block';
+            
+            examState.timerInterval = setInterval(function() {
+                examState.timeRemaining--;
+                updateTimerDisplay();
+                
+                if (examState.timeRemaining <= 0) {
+                    autoFinishExam();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(examState.timeRemaining / 3600);
+            const minutes = Math.floor((examState.timeRemaining % 3600) / 60);
+            const seconds = examState.timeRemaining % 60;
+            
+            const timeString = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            document.getElementById('timer-text').textContent = timeString;
+        }
+
+        // Anti-cheat system (same as before)
+        function setupAntiCheat() {
+            document.addEventListener('visibilitychange', handleVisibilityChange);
+            window.addEventListener('blur', handleWindowBlur);
+            document.addEventListener('keydown', handleKeyPress);
+            
+            document.addEventListener('contextmenu', function(e) {
+                if (e.target.tagName !== 'IFRAME') {
+                    e.preventDefault();
+                    recordViolation('Right-click terdeteksi');
+                }
+            });
+            
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'F12' || 
+                    (e.ctrlKey && e.shiftKey && e.key === 'I') ||
+                    (e.ctrlKey && e.shiftKey && e.key === 'C') ||
+                    (e.ctrlKey && e.key === 'u')) {
+                    e.preventDefault();
+                    recordViolation('Developer tools terdeteksi');
+                }
+            });
+        }
+
+        function handleVisibilityChange() {
+            if (examState.isExamActive && document.hidden && !examState.isLocked) {
+                if (examState.warningTimeout) {
+                    clearTimeout(examState.warningTimeout);
+                }
+                
+                examState.warningTimeout = setTimeout(() => {
+                    if (document.hidden && examState.isExamActive && !examState.isLocked) {
+                        recordViolation('Keluar dari tab ujian');
+                    }
+                }, 2000);
+            } else {
+                if (examState.warningTimeout) {
+                    clearTimeout(examState.warningTimeout);
+                    examState.warningTimeout = null;
+                }
+            }
+        }
+
+        function handleWindowBlur() {
+            if (examState.isExamActive && !examState.isLocked) {
+                if (!examState.isUserInteractingWithForm) {
+                    setTimeout(() => {
+                        if (examState.isExamActive && !examState.isLocked && !document.hasFocus()) {
+                            recordViolation('Keluar dari window ujian');
+                        }
+                    }, 1000);
+                }
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (examState.isExamActive && !examState.isLocked) {
+                if ((e.altKey && e.key === 'Tab') ||
+                    (e.ctrlKey && e.key === 'Tab') ||
+                    e.key === 'Meta' ||
+                    e.key === 'Windows') {
+                    e.preventDefault();
+                    recordViolation('Kombinasi tombol terlarang');
+                }
+            }
+        }
+
+        function recordViolation(reason) {
+            if (examState.isLocked) return;
+            
+            examState.violationCount++;
+            document.getElementById('violation-count').textContent = examState.violationCount;
+            
+            console.log(`Pelanggaran ${examState.violationCount}: ${reason}`);
+            
+            if (examState.violationCount >= 1) {
+                lockExam(reason);
+            }
+        }
+
+        function lockExam(reason) {
+            examState.isLocked = true;
+            examData.examBlocked = true;
+            clearInterval(examState.timerInterval);
+            
+            // Update UI untuk menampilkan bagian yang diblokir
+            updateBlockedSectionInfo();
+            
+            document.getElementById('warning-overlay').style.display = 'flex';
+        }
+
+        // NEW: Update info bagian yang diblokir
+        function updateBlockedSectionInfo() {
+            const sectionName = examState.currentSection ? CONFIG.sectionNames[examState.currentSection] : 'Unknown';
+            document.getElementById('blocked-section-name').textContent = sectionName;
+            document.getElementById('unlock-section-label').textContent = sectionName;
+        }
+
+        function unlockExam() {
+            const code = document.getElementById('unlock-code').value;
+            const errorDiv = document.getElementById('unlock-error');
+            const currentSection = examState.currentSection;
+            
+            // Cek kode unlock sesuai bagian yang sedang aktif
+            const correctCode = CONFIG.unlockCodes[currentSection];
+            
+            if (!correctCode) {
+                errorDiv.textContent = 'Error: Bagian ujian tidak dikenali!';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            if (code === correctCode) {
+                examState.retryCount++;
+                
+                if (examState.retryCount > CONFIG.maxRetries) {
+                    errorDiv.textContent = 'Batas percobaan ulang telah habis. Ujian dihentikan.';
+                    errorDiv.style.display = 'block';
+                    setTimeout(() => {
+                        finishExam();
+                    }, 3000);
+                    return;
+                }
+                
+                // Reset state
+                examState.isLocked = false;
+                examState.violationCount = 0;
+                document.getElementById('violation-count').textContent = '0';
+                
+                // Hide overlay
+                document.getElementById('warning-overlay').style.display = 'none';
+                
+                // Restart timer
+                startTimer();
+                
+                // Clear input
+                document.getElementById('unlock-code').value = '';
+                errorDiv.style.display = 'none';
+                
+                // Request fullscreen again
+                requestFullscreen();
+                
+                // Show success message
+                setTimeout(() => {
+                    alert(`✅ Berhasil membuka blokir untuk ${CONFIG.sectionNames[currentSection]}!`);
+                }, 500);
+            } else {
+                const sectionName = CONFIG.sectionNames[currentSection];
+                errorDiv.textContent = `❌ Kode salah untuk ${sectionName}! Hubungi pengawas untuk kode yang benar.`;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Fullscreen functions
+        function requestFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) {
+                elem.requestFullscreen();
+            } else if (elem.webkitRequestFullscreen) {
+                elem.webkitRequestFullscreen();
+            } else if (elem.msRequestFullscreen) {
+                elem.msRequestFullscreen();
+            }
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Modified: Finish exam
+        function finishExam() {
+            if (confirm('Apakah Anda yakin ingin menyelesaikan ujian bagian ini?')) {
+                examState.isExamActive = false;
+                clearInterval(examState.timerInterval);
+                
+                // Clear any pending timeouts
+                if (examState.warningTimeout) {
+                    clearTimeout(examState.warningTimeout);
+                }
+                
+                // Add completed section
+                if (examState.currentSection && !examData.completedSections.includes(examState.currentSection)) {
+                    examData.completedSections.push(examState.currentSection);
+                }
+                
+                // Calculate final time
+                const endTime = new Date();
+                const totalTime = Math.floor((endTime - examState.startTime) / 1000);
+                const finalHours = Math.floor(totalTime / 3600);
+                const finalMinutes = Math.floor((totalTime % 3600) / 60);
+                const finalSeconds = totalTime % 60;
+                
+                document.getElementById('final-time').textContent = 
+                    `${finalHours.toString().padStart(2, '0')}:${finalMinutes.toString().padStart(2, '0')}:${finalSeconds.toString().padStart(2, '0')}`;
+                
+                // Set completed section
+                document.getElementById('completed-section').textContent = 
+                    examState.currentSection ? CONFIG.sectionNames[examState.currentSection] : 'Tidak ada';
+                
+                // Set status
+                if (examState.violationCount > 0) {
+                    document.getElementById('exam-status').textContent = 
+                        `Diselesaikan dengan ${examState.violationCount} pelanggaran`;
+                }
+                
+                // Hide indicators
+                document.getElementById('timer-display').style.display = 'none';
+                document.getElementById('section-indicator').style.display = 'none';
+                document.getElementById('violation-counter').style.display = 'none';
+                
+                // Exit fullscreen
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+                
+                showPage('finish-page');
+            }
+        }
+
+        function autoFinishExam() {
+            examState.isExamActive = false;
+            clearInterval(examState.timerInterval);
+            alert('Waktu ujian telah habis! Ujian akan ditutup otomatis.');
+            finishExam();
+        }
+
+        // Prevent page reload/close during exam
+        window.addEventListener('beforeunload', function(e) {
+            if (examState.isExamActive && !examState.isLocked) {
+                e.preventDefault();
+                e.returnValue = 'Ujian sedang berlangsung. Yakin ingin keluar?';
+                recordViolation('Mencoba menutup halaman');
+                return 'Ujian sedang berlangsung. Yakin ingin keluar?';
+            }
+        });
+
+        // Allow Enter key for all inputs
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Sistem Ujian HSK Online - Siap digunakan');
+            
+            // Disable drag and select on main page, but allow in iframe
+            document.onselectstart = function(e) { 
+                return e.target.tagName === 'IFRAME' || e.target.closest('iframe');
+            };
+            document.ondragstart = function(e) { 
+                return e.target.tagName === 'IFRAME' || e.target.closest('iframe');
+            };
+            
+            // Add event listeners after DOM is loaded
+            const examPasswordInput = document.getElementById('exam-password');
+            const unlockCodeInput = document.getElementById('unlock-code');
+            
+            if (examPasswordInput) {
+                examPasswordInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        validatePassword();
+                    }
+                });
+            }
+            
+            if (unlockCodeInput) {
+                unlockCodeInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        unlockExam();
+                    }
+                });
+            }
+            
+            // Section password akan ditambahkan secara dinamis
+            setupSectionPasswordListener();
+        });
+        
+        // NEW: Setup section password listener
+        function setupSectionPasswordListener() {
+            // Remove existing listener if any
+            const sectionPasswordInput = document.getElementById('section-password');
+            if (sectionPasswordInput) {
+                // Clone node to remove all event listeners
+                const newInput = sectionPasswordInput.cloneNode(true);
+                sectionPasswordInput.parentNode.replaceChild(newInput, sectionPasswordInput);
+                
+                // Add new listener
+                newInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        validateSectionPassword();
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
